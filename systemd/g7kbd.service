@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply Dell G-series RGB keyboard backlight settings
+After=local-fs.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/g7kbd.conf
+ExecStart=/usr/local/bin/g7kbd $ARGS
+
+[Install]
+WantedBy=multi-user.target
