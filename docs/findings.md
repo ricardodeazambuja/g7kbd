@@ -46,6 +46,20 @@ Bus 001 Device 007: ID 187c:0550 Alienware Corporation LED controller
 - The pacing OpenRGB uses (60 ms between packets, 1 s after "finish") was kept
   and no controller lock-ups were observed.
 
+## Fn+F10 hotkey (verified)
+
+- The keyboard-backlight key (Fn+F10) emits AT scancode `0x69` on
+  `AT Translated Set 2 keyboard`, which stock Linux drops as
+  "Unknown key pressed" (visible in the kernel log).
+- A hwdb entry (`evdev:atkbd:dmi:…svnDellInc.:pnG77590*`,
+  `KEYBOARD_KEY_69=kbdillumtoggle`) makes it deliver `KEY_KBDILLUMTOGGLE`.
+- Verified end-to-end on the G7 7590: `g7kbd-hotkeyd` receives the key and
+  cycles the AW-ELC dim level 0% → 50% → 100% (off) → 0% on successive
+  presses, matching the AWCC behavior on Windows.
+- The desktop environment does not interfere (GNOME only reacts to
+  `KEY_KBDILLUMTOGGLE` when a `kbd_backlight` LED class device exists,
+  which this keyboard doesn't have).
+
 ## Environment notes
 
 - Python `hid`/`hidapi` modules were not installed, and aren't needed:
