@@ -49,7 +49,7 @@ This file is also a Python module:
     dev = AWELC(find_device())
     dev.apply({0: [(0x00, 2000, 0xFA, 0xFF0000)]})   # zone 0 solid red
 
-Protocol documentation: see FINDINGS.md in the source repository.
+Documentation: docs/advanced.md (CLI grammar, Python API) and docs/protocol.md.
 """
 
 import argparse
