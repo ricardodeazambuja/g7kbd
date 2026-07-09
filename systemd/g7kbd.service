@@ -4,6 +4,7 @@ After=local-fs.target
 
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 EnvironmentFile=-/etc/g7kbd.conf
 ExecStart=/usr/local/bin/g7kbd $ARGS
 
