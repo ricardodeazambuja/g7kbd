@@ -38,8 +38,8 @@ Laptops with the plain single-color backlight don't have it.
 ## Install
 
 ```bash
-git clone https://github.com/ricardodeazambuja/DellG7KeyboardLights.git
-cd DellG7KeyboardLights
+git clone https://github.com/ricardodeazambuja/g7kbd.git
+cd g7kbd
 sudo ./install.sh
 ```
 
