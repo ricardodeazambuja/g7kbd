@@ -1,0 +1,12 @@
+[Unit]
+Description=Fn+F10 brightness-cycle hotkey for Dell G-series RGB keyboard
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/g7kbd-hotkeyd
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -120,6 +120,29 @@ Low-level building blocks (`user_anim`, `select_zones`, `add_actions`,
   Dell G layout, but numeric zones always work.
 - `g7kbd reset` un-wedges a controller that stopped responding.
 
+## The Fn+F10 brightness hotkey
+
+On these laptops Fn+F10 (keyboard-backlight key) emits AT scancode `0x69`,
+which stock Linux doesn't map to anything — the press is simply dropped
+(`atkbd serio0: Unknown key pressed … code 0x69` in the kernel log).
+`install.sh` fixes this with two pieces:
+
+1. `/etc/udev/hwdb.d/61-g7kbd-hotkey.hwdb` — maps scancode `0x69` to
+   `KEY_KBDILLUMTOGGLE` on Dell G7 7590 / G5 5590 hardware (DMI-matched).
+2. `g7kbd-hotkey.service` (`g7kbd-hotkeyd`) — a root daemon that watches the
+   internal keyboard's evdev node and, on each press, cycles the dim level
+   circularly: 0% → 50% → 100% (off) → 0% …
+
+To change the cycle steps, edit `DIM_LEVELS` in
+`/usr/local/bin/g7kbd-hotkeyd` and `sudo systemctl restart g7kbd-hotkey`.
+Watch it live with `journalctl -fu g7kbd-hotkey`.
+
+On a different model, find your scancode with the kernel log
+(`journalctl -kf`, press the key, look for "Unknown key pressed") and adjust
+the hwdb file — or, if the key already produces `KEY_KBDILLUMTOGGLE`
+somewhere else (e.g. via `Dell WMI hotkeys`), point `KEYBOARD_NAME` in the
+daemon at that device instead.
+
 ## udev / permissions details
 
 The rule installs both an `uaccess` tag (systemd-logind grants an ACL to the

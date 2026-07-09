@@ -51,6 +51,9 @@ This installs:
 - `g7kbd.service` + `g7kbd-resume.service` — apply the look configured in
   `/etc/g7kbd.conf` at boot and re-apply it after suspend/resume
 - `/etc/g7kbd.conf` — the boot/resume configuration (kept on reinstall)
+- **Fn+F10 support**: a hwdb entry mapping the (otherwise dead) keyboard
+  backlight key plus `g7kbd-hotkey.service`, which makes Fn+F10 cycle the
+  brightness — 100% → 50% → off → 100% — like on Windows
 
 Edit `/etc/g7kbd.conf` and run `sudo systemctl restart g7kbd` to change the
 persistent look. Ad-hoc changes need no root at all: just run `g7kbd ...`.

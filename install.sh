@@ -13,8 +13,11 @@ cd "$(dirname "$0")"
 BIN=/usr/local/bin/g7kbd
 
 install -m 755 g7kbd.py "$BIN"
+install -m 755 g7kbd-hotkeyd.py "$BIN-hotkeyd"
 install -m 644 60-dellg7-keyboard-lights.rules /etc/udev/rules.d/
-install -m 644 systemd/g7kbd.service systemd/g7kbd-resume.service /etc/systemd/system/
+install -m 644 61-g7kbd-hotkey.hwdb /etc/udev/hwdb.d/
+install -m 644 systemd/g7kbd.service systemd/g7kbd-resume.service \
+               systemd/g7kbd-hotkey.service /etc/systemd/system/
 
 # Keep an existing config; install the default only on first install
 if [ ! -f /etc/g7kbd.conf ]; then
@@ -22,10 +25,11 @@ if [ ! -f /etc/g7kbd.conf ]; then
 fi
 
 udevadm control --reload-rules
+systemd-hwdb update
 udevadm trigger
 systemctl daemon-reload
-systemctl enable g7kbd.service g7kbd-resume.service
-systemctl start g7kbd.service
+systemctl enable g7kbd.service g7kbd-resume.service g7kbd-hotkey.service
+systemctl start g7kbd.service g7kbd-hotkey.service
 
 echo
 echo "Installed. The lights were just set from /etc/g7kbd.conf — edit that file"

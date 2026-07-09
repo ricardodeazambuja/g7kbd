@@ -1,0 +1,6 @@
+# Dell G7 7590 (and similar G-series): Fn+F10 keyboard-backlight key emits
+# unmapped AT scancode 0x69. Map it to KEY_KBDILLUMTOGGLE so it is visible
+# as an input event (g7kbd-hotkey.service then cycles the brightness).
+evdev:atkbd:dmi:bvn*:bvr*:bd*:svnDellInc.:pnG77590*
+evdev:atkbd:dmi:bvn*:bvr*:bd*:svnDellInc.:pnG55590*
+ KEYBOARD_KEY_69=kbdillumtoggle
