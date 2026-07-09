@@ -109,8 +109,21 @@ BIOS/boot without any OS driver):
 To persist: `remove(slot)` → `new(slot)` → select/actions → `finish+save(slot)`
 → `set default(slot)`, for each power slot of interest.
 
-## Result
+## Result — verified on hardware
 
 Implemented in [`g7kbd.py`](g7kbd.py) (stdlib-only Python). Dry-run output was
-verified byte-for-byte against the documented sequences. Root access to
-`/dev/hidraw4` is granted via [`60-dellg7-keyboard-lights.rules`](60-dellg7-keyboard-lights.rules).
+verified byte-for-byte against the documented sequences, then confirmed working
+on the real G7 7590:
+
+- `status` query answers: firmware **1.0.11**, platform ID **0x0601**, **4 zones**.
+- Zone mapping confirmed visually: 0 = left (red), 1 = middle (green),
+  2 = right (blue), 3 = numpad (white) — all four lit simultaneously.
+- Notably, sending four *separate* volatile animations (one per zone, in
+  sequence) does **not** blank the zones set by the previous ones — each zone
+  keeps its last state. So per-zone updates don't require rebuilding a full
+  4-zone animation.
+- Access without root works via
+  [`60-dellg7-keyboard-lights.rules`](60-dellg7-keyboard-lights.rules)
+  (`uaccess` ACL + `plugdev` group), installed to `/etc/udev/rules.d/`.
+- Platform 0x0601 is not in OpenRGB's zone-count quirks table and indeed needs
+  no quirk — the device reports its zone count correctly.
