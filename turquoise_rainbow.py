@@ -1,22 +1,31 @@
 from g7kbd import AWELC, find_device, MODE_MORPH
 
-# Rainbow avec ton bleu turquoise préféré
+# Turquoise Dominant Rainbow
+# Le turquoise revient plus fréquemment que les autres couleurs.
+
 PALETTE = [
+    0x40E0D0,  # Turquoise
+    0x40E0D0,  # Turquoise
+    0x20B2AA,  # Light Sea Green
+    0x40E0D0,  # Turquoise
+    0x00CED1,  # Dark Turquoise
+    0x40E0D0,  # Turquoise
+    0x008B8B,  # Dark Cyan
+    0x40E0D0,  # Turquoise
+    0x0000FF,  # Bleu
+    0x800080,  # Violet
     0xFF0000,  # Rouge
     0xFFA500,  # Orange
     0xFFFF00,  # Jaune
     0x008000,  # Vert
-    0x40E0D0,  # Bleu turquoise
-    0x0000FF,  # Bleu
-    0x800080,  # Violet
 ]
 
-PERIOD_MS = 1800
+PERIOD_MS = 2200
 TEMPO = 0xFA
 
-# False = test temporaire
-# True = enregistrement permanent dans le contrôleur
-SAVE = True
+# False : application temporaire
+# True  : enregistrement dans la mémoire du contrôleur
+SAVE = False
 
 device = find_device()
 
@@ -29,7 +38,7 @@ with AWELC(device) as dev:
     for zone in range(dev.zone_count()):
         shift = zone % len(PALETTE)
 
-        # Décaler les couleurs pour créer un effet Rainbow Wave
+        # Décalage des couleurs entre les zones
         colors = PALETTE[-shift:] + PALETTE[:-shift] if shift else PALETTE
 
         zone_actions[zone] = [
@@ -39,5 +48,5 @@ with AWELC(device) as dev:
 
     dev.apply(zone_actions, save=SAVE)
 
-    print(f"Rainbow turquoise appliqué à {dev.zone_count()} zones.")
-    print("Mode permanent :", SAVE)
+    print(f"Turquoise Dominant Rainbow appliqué à {dev.zone_count()} zones.")
+    print("Enregistrement permanent :", SAVE)
