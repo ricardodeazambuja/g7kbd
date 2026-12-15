@@ -1,52 +1,78 @@
 from g7kbd import AWELC, find_device, MODE_MORPH
 
-# Turquoise Dominant Rainbow
-# Le turquoise revient plus fréquemment que les autres couleurs.
+# ==========================================
+# TURQUOISE DOMINANT RAINBOW
+# ==========================================
 
 PALETTE = [
-    0x40E0D0,  # Turquoise
-    0x40E0D0,  # Turquoise
-    0x20B2AA,  # Light Sea Green
-    0x40E0D0,  # Turquoise
-    0x00CED1,  # Dark Turquoise
-    0x40E0D0,  # Turquoise
-    0x008B8B,  # Dark Cyan
-    0x40E0D0,  # Turquoise
-    0x0000FF,  # Bleu
-    0x800080,  # Violet
     0xFF0000,  # Rouge
     0xFFA500,  # Orange
     0xFFFF00,  # Jaune
     0x008000,  # Vert
+    0x40E0D0,  # Bleu turquoise
+    0x0000FF,  # Bleu
+    0x800080,  # Violet
 ]
 
-PERIOD_MS = 2200
+TURQUOISE = 0x40E0D0
+
+# Durée du turquoise nettement supérieure
+OTHER_DURATION = 1200
+TURQUOISE_DURATION = 9000
+
 TEMPO = 0xFA
 
-# False : application temporaire
-# True  : enregistrement dans la mémoire du contrôleur
+# Ne pas écrire dans la mémoire flash.
+# systemd réappliquera le thème au démarrage.
 SAVE = False
 
-device = find_device()
 
-if not device:
-    raise SystemExit("Contrôleur Alienware introuvable.")
+def main():
+    device = find_device()
 
-with AWELC(device) as dev:
-    zone_actions = {}
+    if not device:
+        raise RuntimeError("Contrôleur Alienware introuvable.")
 
-    for zone in range(dev.zone_count()):
-        shift = zone % len(PALETTE)
+    with AWELC(device) as dev:
+        info = dev.get_info()
+        zones = info["zones"]
 
-        # Décalage des couleurs entre les zones
-        colors = PALETTE[-shift:] + PALETTE[:-shift] if shift else PALETTE
+        zone_actions = {}
 
-        zone_actions[zone] = [
-            (MODE_MORPH, PERIOD_MS, TEMPO, color)
-            for color in colors
-        ]
+        for zone in range(zones):
+            shift = zone % len(PALETTE)
 
-    dev.apply(zone_actions, save=SAVE)
+            colors = (
+                PALETTE[-shift:] + PALETTE[:-shift]
+                if shift else PALETTE.copy()
+            )
 
-    print(f"Turquoise Dominant Rainbow appliqué à {dev.zone_count()} zones.")
-    print("Enregistrement permanent :", SAVE)
+            actions = []
+
+            for color in colors:
+                duration = (
+                    TURQUOISE_DURATION
+                    if color == TURQUOISE
+                    else OTHER_DURATION
+                )
+
+                actions.append(
+                    (MODE_MORPH, duration, TEMPO, color)
+                )
+
+            # Le contrôleur accepte au maximum 7 actions par zone.
+            if len(actions) > 7:
+                raise ValueError("Nombre d'actions supérieur à 7.")
+
+            zone_actions[zone] = actions
+
+        dev.apply(zone_actions, save=SAVE)
+
+        print("Turquoise Dominant Rainbow activé !")
+        print(f"Firmware : {info['firmware']}")
+        print(f"Zones : {zones}")
+        print(f"Nombre d'actions par zone : {len(actions)}")
+
+
+if __name__ == "__main__":
+    main()
