@@ -67,7 +67,11 @@ def main():
             zone_actions[zone] = actions
 
         dev.apply(zone_actions, save=SAVE)
+        
+        # Luminosité maximale sur les 16 zones
+        dev.dim(0, list(range(zones)))
 
+        print("Luminosité du clavier : 100 %")
         print("Turquoise Dominant Rainbow activé !")
         print(f"Firmware : {info['firmware']}")
         print(f"Zones : {zones}")
